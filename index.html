@@ -30,7 +30,7 @@
   .score .points { display: inline-block; min-width: 1ch; text-align: center; font-size: 4.6rem; line-height: 1;
                    font-weight: var(--weight-medium); }
   .score .dash { font-size: 3rem; line-height: 1; color: var(--border-hover); }
-  .score .pop { animation: score-pop 900ms var(--ease-out-expo); }
+  .pop { animation: score-pop 900ms var(--ease-out-expo); }
   h1, .claim, .who, .winner { font-family: var(--font-serif); font-weight: var(--weight-normal); line-height: 1.25; }
   h1 { font-size: 3rem; margin: 0 0 1rem; }
   p { margin: 0 0 1rem; }
@@ -58,24 +58,44 @@
   .note { font-size: 1.15rem; color: var(--text-secondary); margin-top: 1rem; }
   .error { color: var(--destructive-text); font-size: 1.4rem; min-height: 1.5em; }
   .bar { position: relative; height: 3rem; background: var(--surface-tag); border: 1px solid var(--border-hairline); margin: 0.6rem 0; }
-  .bar .fill { height: 100%; background: var(--chart-bar-fill); }
   .bar .mid { position: absolute; left: 50%; top: -9px; bottom: -9px; border-left: 2px dashed #888888; }
   .bar .mark { position: absolute; top: -9px; bottom: -9px; width: 16px; margin-left: -8px; background: var(--chart-bar-fill); }
   .scale { display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--text-secondary); margin: 0.8rem 0 1rem; }
-  .board { display: grid; grid-template-columns: auto minmax(0, 2fr) auto auto minmax(0, 1.1fr) auto auto;
-           column-gap: 1.5rem; align-items: center; font-size: 1.5rem; margin: 1.5rem 0 2rem; }
-  .board > div { padding: 0.45rem 0; }
-  .board .head { font-size: 1.1rem; color: var(--text-secondary); }
-  .board .line { grid-column: 1 / -1; padding: 0; border-top: 1px solid var(--border-hairline); }
-  .board .name { font-size: 1.7rem; font-weight: var(--weight-medium); }
-  .board .text { font-size: 1.1rem; color: var(--text-secondary); }
-  .board .bar { height: 1.6rem; margin: 0; padding: 0; }
-  .board .num { font-size: 1.8rem; font-weight: var(--weight-medium); text-align: right; }
-  .board .right { text-align: right; }
+  /* Result view: a large score, then one row per round that fades in and can be opened. */
+  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 4.5rem; margin: 3rem 0 0.5rem; }
+  .hero .side { text-align: center; min-width: 10rem; }
+  .hero .team { font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.6rem; }
+  .hero .final { font-size: 10rem; line-height: 1; }
+  .hero .colon { font-size: 5rem; line-height: 1; padding-bottom: 1.6rem; color: var(--border-hover); }
+  .verdict { font-family: var(--font-serif); font-size: 2.8rem; text-align: center; margin: 1.5rem 0 3.5rem; }
+  .after { opacity: 0; transition: opacity 700ms var(--ease-out-expo); }
+  .after.in { opacity: 1; }
+  .rounds { border-top: 1px solid var(--border-hairline); }
+  .round { border-bottom: 1px solid var(--border-hairline); padding: 1.3rem 1rem; cursor: pointer;
+           opacity: 0; transform: translateY(12px); filter: blur(4px);
+           transition: opacity 600ms var(--ease-out-expo), transform 600ms var(--ease-out-expo),
+                       filter 600ms var(--ease-out-expo), background var(--duration-base); }
+  .round.in { opacity: 1; transform: none; filter: none; }
+  .round:hover, .round:focus-visible { background: var(--surface-hover); outline: none; }
+  .round .summary { display: grid; grid-template-columns: 2.5rem minmax(0, 2.2fr) 4.5rem minmax(0, 1.6fr) 7rem;
+                    column-gap: 2rem; align-items: center; font-size: 1.4rem; }
+  .round .no, .round .text { color: var(--text-secondary); }
+  .round .name { font-size: 1.8rem; }
+  .round .text { font-size: 1.15rem; }
+  .thin { height: 6px; margin-top: 0.6rem; background: var(--surface-tag); }
+  .thin .fill { height: 100%; width: 0; background: var(--chart-bar-fill); transition: width 900ms var(--ease-out-expo); }
+  .badge { justify-self: end; font-size: 1.15rem; padding: 0.3rem 1rem; border: 1px solid var(--border-hover);
+           border-radius: 9999px; opacity: 0; transform: scale(0.8);
+           transition: opacity 300ms, transform 400ms var(--ease-out-expo); }
+  .badge.room { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+  .round.scored .badge { opacity: 1; transform: none; }
+  .details { display: none; padding: 1.6rem 0 0.2rem 4.5rem; }
+  .round.open .details { display: block; animation: appear 400ms var(--ease-out-expo); }
+  .hint { font-size: 1.1rem; color: var(--text-secondary); margin: 1rem 0 2.5rem; }
+  .stats { font-size: 1.5rem; }
   .waiting { visibility: hidden; }
   .appear { animation: appear 600ms var(--ease-out-expo); }
   .winner { font-size: 2.6rem; border: 1px solid var(--border-hover); background: var(--surface-hover); padding: 1rem 1.4rem; }
-  .stats { font-size: 1.5rem; }
   footer { margin-top: 3rem; }
 
   /* Approved additions to the design system for this demo: the hopping hat and the glitter. */
@@ -96,7 +116,10 @@
     100% { transform: translateY(0) scale(1); }
   }
   @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
-  @media (prefers-reduced-motion: reduce) { .hat, .asking, .score .pop, .appear { animation: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hat, .asking, .pop, .appear, .round.open .details { animation: none; }
+    .round, .thin .fill, .badge, .after { transition: none; }
+  }
 </style>
 <link rel="stylesheet" media="print" onload="this.media='all'"
       href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
@@ -131,6 +154,8 @@
   var SCORE_DELAY_MS = 2000;                 // the score follows the room's answer by two seconds
   var DEFAULT_ROWS = 7;                      // name rows shown at the start; more can be added
   var held = {}, holdToken = 0;              // claim index -> its point is not on the scoreboard yet
+  var renderRun = 0;                         // counts redraws, so timers from an earlier screen do nothing
+  var REVEAL_START_MS = 500, REVEAL_STEP_MS = 650;  // result view: when the first round appears, and the gap between rounds
   var claims = window.RESULTS && window.RESULTS.statements;
   var pending = {};                          // claim index -> a live request is in flight
 
@@ -185,17 +210,21 @@
     return total;
   }
 
-  // Put the score in the header. A number that changes pops in.
+  // Change a number and let it pop in.
+  function pop(node, value) {
+    node.textContent = value;
+    node.classList.remove("pop");
+    void node.offsetWidth;  // restart the animation
+    node.classList.add("pop");
+  }
+
+  // Put the score in the header. The result view has its own large score instead.
   function showScore() {
     var total = score();
-    scoreboard.hidden = !state.names.length;
+    scoreboard.hidden = !state.names.length || state.index >= state.names.length;
     ["room", "jev"].forEach(function (side) {
-      var node = points[side], value = String(total[side]);
-      if (node.textContent === value) return;
-      node.textContent = value;
-      node.classList.remove("pop");
-      void node.offsetWidth;  // restart the animation
-      node.classList.add("pop");
+      var value = String(total[side]);
+      if (points[side].textContent !== value) pop(points[side], value);
     });
   }
 
@@ -231,12 +260,6 @@
         done({ p: data.jev, ms: data.ms, live: true });
       })
       .catch(function () { done(cachedAnswer(i)); });
-  }
-
-  function bar(fraction) {
-    var node = el("div", { className: "bar" }, el("div", { className: "fill" }));
-    node.firstChild.style.width = (fraction * 100) + "%";
-    return node;
   }
 
   // A scale from "sure of no" to "sure of yes" with a marker at Jev's chance of yes.
@@ -295,6 +318,7 @@
   }
 
   function render() {
+    renderRun++;
     app.replaceChildren();
     showScore();
     if (!state.names.length) return renderSetup();
@@ -400,8 +424,11 @@
     );
   }
 
+  // Result view. The rounds appear one by one, the large score counts along, then the verdict lands.
+  // A round opens on click to show where Jev stood and how fast it answered.
   function renderResults() {
-    var n = state.names.length, total = score();
+    var n = state.names.length, total = score(), run = renderRun;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var rows = state.names.map(function (name, i) {
       return { name: name, text: claims[i].text, answer: state.answers[i], jev: state.jev[i], point: point(i) };
     });
@@ -414,39 +441,94 @@
     var live = rows.filter(function (r) { return r.jev.live; });
     var averageMs = live.reduce(function (sum, r) { return sum + r.jev.ms; }, 0) / live.length;
 
-    var board = el("div", { className: "board" });
-    ["Round", "Participant and claim", "Answer", "Jev predicted", "How sure Jev was", "Point to", "Response"].forEach(function (h) {
-      board.append(el("div", { className: "head", textContent: h }));
-    });
-    rows.forEach(function (r, round) {
-      var guess = prediction(r.jev.p);
-      board.append(
-        el("div", { className: "line" }),
-        el("div", { className: "num", textContent: String(round + 1) }),
-        el("div", null, el("div", { className: "name", textContent: r.name }), el("div", { className: "text", textContent: r.text })),
-        el("div", { textContent: r.answer ? "Yes" : "No" }),
-        el("div", { textContent: guess === null ? "None" : (guess ? "Yes" : "No") + ", " + percent(sure(r.jev.p)) }),
-        bar(sure(r.jev.p)),
-        el("div", { className: "num", textContent: r.point === "room" ? "Room" : r.point === "jev" ? "Jev" : "None" }),
-        el("div", { className: "right", textContent: r.jev.live ? r.jev.ms + " ms" : "cached" })
-      );
-    });
-
-    app.append(
-      el("h1", { textContent: "The room against Jev" }),
-      el("p", { className: "winner", textContent: headline }),
-      board
-    );
+    var shown = { room: 0, jev: 0 };
+    var finals = { room: el("div", { className: "final", id: "final-room", textContent: "0" }),
+                   jev: el("div", { className: "final", id: "final-jev", textContent: "0" }) };
+    var hero = el("div", { className: "hero" },
+      el("div", { className: "side" }, el("div", { className: "team", textContent: "Room" }), finals.room),
+      el("div", { className: "colon", textContent: ":" }),
+      el("div", { className: "side" }, el("div", { className: "team", textContent: "Jev" }), finals.jev));
+    var verdict = el("p", { className: "verdict after", textContent: headline });
+    var after = el("div", { className: "after" });
     if (upset) {
-      app.append(el("p", { className: "stats", textContent: "Biggest upset: " + upset.name + " said " +
+      after.append(el("p", { className: "stats", textContent: "Biggest upset: " + upset.name + " said " +
         (upset.answer ? "yes" : "no") + ". Jev was " + percent(sure(upset.jev.p)) + " sure of " + (upset.answer ? "no" : "yes") + "." }));
     }
     if (live.length) {
-      app.append(el("p", { className: "stats", textContent: "Jev's average response time: " + Math.round(averageMs) +
+      after.append(el("p", { className: "stats", textContent: "Jev's average response time: " + Math.round(averageMs) +
         " ms over " + live.length + " live " + (live.length === 1 ? "answer" : "answers") + "." }));
     }
-    app.append(el("div", { className: "row" }, el("button", { className: "secondary", textContent: "Back to Last Claim",
-      onclick: function () { state.index = n - 1; save(); render(); } })));
+
+    var list = el("div", { className: "rounds" });
+    var rounds = rows.map(function (r, k) {
+      var guess = prediction(r.jev.p);
+      var fill = el("div", { className: "fill" });
+      var node = el("div", { className: "round", tabIndex: 0 },
+        el("div", { className: "summary" },
+          el("div", { className: "no", textContent: String(k + 1) }),
+          el("div", null, el("div", { className: "name", textContent: r.name }), el("div", { className: "text", textContent: r.text })),
+          el("div", { textContent: r.answer ? "Yes" : "No" }),
+          el("div", null,
+            el("div", { textContent: guess === null ? "Jev: no prediction" : "Jev: " + (guess ? "yes" : "no") + ", " + percent(sure(r.jev.p)) + " sure" }),
+            el("div", { className: "thin" }, fill)),
+          el("div", { className: r.point === "room" ? "badge room" : "badge",
+                      textContent: r.point === "room" ? "Room" : r.point === "jev" ? "Jev" : "No point" })),
+        el("div", { className: "details" },
+          mark(r.jev.p),
+          el("div", { className: "scale" }, el("span", { textContent: "Sure of no" }), el("span", { textContent: "50 %" }),
+            el("span", { textContent: "Sure of yes" })),
+          el("p", { className: "note", textContent: r.jev.live ? "Jev answered live in " + r.jev.ms + " ms."
+            : "Cached answer. Jev was not reached live." })));
+      function toggle() { node.classList.toggle("open"); }
+      node.setAttribute("role", "button");
+      node.onclick = toggle;
+      node.onkeydown = function (event) {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); toggle(); }
+      };
+      list.append(node);
+      return { node: node, fill: fill, row: r };
+    });
+
+    function reveal(item) {
+      item.node.classList.add("in");
+      item.fill.style.width = (sure(item.row.jev.p) * 100) + "%";
+    }
+    function award(item) {
+      item.node.classList.add("scored");
+      if (item.row.point) pop(finals[item.row.point], String(++shown[item.row.point]));
+    }
+    function finish() {
+      verdict.classList.add("in");
+      after.classList.add("in");
+    }
+    function later(ms, action) { setTimeout(function () { if (run === renderRun) action(); }, ms); }
+
+    app.append(
+      hero,
+      verdict,
+      list,
+      el("p", { className: "hint", textContent: "Select a round to see where Jev stood." }),
+      after,
+      el("div", { className: "row" },
+        el("button", { className: "secondary", textContent: "Replay", onclick: render }),
+        el("button", { className: "secondary", textContent: "Back to Last Claim",
+          onclick: function () { state.index = n - 1; save(); render(); } }))
+    );
+
+    if (reduce) {
+      rounds.forEach(function (item) { reveal(item); award(item); });
+      finish();
+      return;
+    }
+    rounds.forEach(function (item, k) {
+      later(REVEAL_START_MS + k * REVEAL_STEP_MS, function () { reveal(item); });
+      later(REVEAL_START_MS + k * REVEAL_STEP_MS + 350, function () { award(item); });
+    });
+    later(REVEAL_START_MS + n * REVEAL_STEP_MS + 300, function () {
+      finish();
+      var box = hero.getBoundingClientRect();
+      glitter(box.left + box.width / 2, box.top + box.height / 2);
+    });
   }
 
   render();
