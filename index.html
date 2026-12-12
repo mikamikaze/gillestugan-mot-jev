@@ -13,66 +13,77 @@
     --primary: hsl(240 5.9% 10%); --primary-foreground: hsl(0 0% 98%); --input: hsl(240 5.9% 90%);
     --destructive-text: hsl(0 84.2% 46%);
     --weight-normal: 400; --weight-medium: 500;
-    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --duration-base: 200ms;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-base: 200ms;
     --font-sans: "Hedvig Letters Sans", system-ui, sans-serif;
     --font-serif: "Hedvig Letters Serif", Georgia, serif;
   }
+  /* The layout is drawn for a 1920 x 1080 window at 16px and scales with the window, whatever its size or zoom. */
+  html { font-size: clamp(8px, min(1.48vh, 0.833vw), 20px); }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: var(--font-sans); font-weight: var(--weight-normal); background: var(--surface-bg);
          color: var(--text-primary); -webkit-font-smoothing: antialiased; }
-  .page { max-width: 1300px; margin: 0 auto; padding: 0 4vw 3vh; }
-  .top { display: flex; justify-content: space-between; align-items: flex-end; height: 124px;
-         border-bottom: 1px solid var(--border-hairline); margin-bottom: 3vh; }
-  .brand { font-size: 1.3rem; color: var(--text-secondary); padding-bottom: 14px; }
-  .score { display: flex; align-items: baseline; gap: 0.9rem; padding-bottom: 4px; }
+  .page { max-width: 82rem; margin: 0 auto; padding: 0 3rem 1.5rem; }
+  .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; height: 7.6rem;
+         border-bottom: 1px solid var(--border-hairline); margin-bottom: 1.5rem; }
+  .brand { grid-column: 1; display: flex; align-items: flex-end; gap: 1rem; font-size: 1.3rem; color: var(--text-secondary); }
+  .brand span { padding-bottom: 0.8rem; }
+  .logo { display: block; height: 7.4rem; width: auto; overflow: visible; }
+  .score { grid-column: 2; display: flex; align-items: baseline; gap: 0.9rem; padding-bottom: 0.25rem; }
   .score[hidden] { display: none; }
   .score .side { font-size: 1.5rem; color: var(--text-secondary); }
   .score .points { display: inline-block; min-width: 1ch; text-align: center; font-size: 4.6rem; line-height: 1;
                    font-weight: var(--weight-medium); }
   .score .dash { font-size: 3rem; line-height: 1; color: var(--border-hover); }
+  #restart { grid-column: 3; justify-self: end; margin-bottom: 0.7rem; }
   .pop { animation: score-pop 900ms var(--ease-out-expo); }
-  h1, .claim, .who, .winner { font-family: var(--font-serif); font-weight: var(--weight-normal); line-height: 1.25; }
-  h1 { font-size: 3rem; margin: 0 0 1rem; }
-  p { margin: 0 0 1rem; }
-  .meta { font-size: 1.5rem; color: var(--text-secondary); }
-  .who { font-size: 2.4rem; margin: 1rem 0 0.5rem; }
+  h1, .claim, .who, .winner { font-family: var(--font-serif); font-weight: var(--weight-normal); line-height: 1.2; }
+  h1 { font-size: 2.8rem; margin: 0 0 1rem; }
+  p { margin: 0 0 0.8rem; }
+  .meta { font-size: 1.4rem; color: var(--text-secondary); }
+  .who { font-size: 2.3rem; margin: 0.4rem 0; }
   .muted { color: var(--text-secondary); }
-  .claim { font-size: clamp(2.6rem, 5vw, 4.6rem); margin: 0 0 2.5rem; }
-  .big { font-size: 2.2rem; font-weight: var(--weight-medium); }
+  .claim { font-size: 4.2rem; margin: 0 0 1.5rem; }
+  .big { font-size: 2.1rem; font-weight: var(--weight-medium); margin-bottom: 0.6rem; }
   .asking { color: var(--text-secondary); animation: pulse 1.2s var(--ease-standard) infinite; }
-  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
-  button { font: inherit; font-size: 1.8rem; font-weight: var(--weight-medium); padding: 0.5em 1.4em; border-radius: 0;
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.2rem 0 0; }
+  button { font: inherit; font-size: 1.7rem; font-weight: var(--weight-medium); padding: 0.45em 1.3em; border-radius: 0;
            border: 1px solid var(--primary); background: var(--primary); color: var(--primary-foreground);
            cursor: pointer; transition: opacity var(--duration-base), background var(--duration-base), border-color var(--duration-base); }
   button:hover { opacity: 0.9; }
-  button.secondary { background: transparent; color: var(--text-primary); border-color: var(--border-hairline); font-size: 1.15rem; }
+  button.secondary { background: transparent; color: var(--text-primary); border-color: var(--border-hairline); font-size: 1.1rem; }
   button.secondary:hover { opacity: 1; background: var(--surface-hover); border-color: var(--border-hover); }
-  .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: start; }
+  .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5rem; align-items: start; }
   .rules { margin: 0; padding-left: 1.3em; font-size: 1.7rem; line-height: 1.4; }
   .rules li { margin-bottom: 0.9rem; padding-left: 0.3em; }
-  .label { font-size: 1.5rem; font-weight: var(--weight-medium); margin: 0.9rem 0 0.8rem; }
-  .names { display: grid; gap: 8px; margin-bottom: 0.8rem; }
-  .names input { font: inherit; font-size: 1.5rem; width: 100%; padding: 0.45rem 0.7rem; border: 1px solid var(--input);
+  .label { font-size: 1.5rem; font-weight: var(--weight-medium); margin: 0.7rem 0; }
+  .names { display: grid; gap: 0.45rem; margin-bottom: 0.7rem; }
+  .names input { font: inherit; font-size: 1.45rem; width: 100%; padding: 0.35rem 0.7rem; border: 1px solid var(--input);
                  border-radius: 0; background: var(--surface-bg); color: var(--text-primary); }
   .names input:focus { outline: none; border-color: var(--primary); }
-  .note { font-size: 1.15rem; color: var(--text-secondary); margin-top: 1rem; }
-  .error { color: var(--destructive-text); font-size: 1.4rem; min-height: 1.5em; }
-  .bar { position: relative; height: 3rem; background: var(--surface-tag); border: 1px solid var(--border-hairline); margin: 0.6rem 0; }
-  .bar .mid { position: absolute; left: 50%; top: -9px; bottom: -9px; border-left: 2px dashed #888888; }
-  .bar .mark { position: absolute; top: -9px; bottom: -9px; width: 16px; margin-left: -8px; background: var(--chart-bar-fill); }
-  .scale { display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--text-secondary); margin: 0.8rem 0 1rem; }
+  .note { font-size: 1.1rem; color: var(--text-secondary); margin-top: 0.8rem; }
+  .error { color: var(--destructive-text); font-size: 1.3rem; min-height: 1.5em; margin-bottom: 0.4rem; }
+  .bar { position: relative; height: 2.6rem; background: var(--surface-tag); border: 1px solid var(--border-hairline); margin: 0.5rem 0; }
+  .bar .mid { position: absolute; left: 50%; top: -0.5rem; bottom: -0.5rem; border-left: 2px dashed #888888; }
+  .bar .mark { position: absolute; top: -0.5rem; bottom: -0.5rem; width: 1rem; margin-left: -0.5rem; background: var(--chart-bar-fill); }
+  .scale { display: flex; justify-content: space-between; font-size: 1.15rem; color: var(--text-secondary); margin: 0.8rem 0; }
+  .waiting { visibility: hidden; }
+  .appear { animation: appear 600ms var(--ease-out-expo); }
+  .winner { font-size: 2.4rem; border: 1px solid var(--border-hover); background: var(--surface-hover);
+            padding: 0.8rem 1.3rem; margin-bottom: 0.8rem; }
+
   /* Result view: a large score, then one row per round that fades in and can be opened. */
-  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 4.5rem; margin: 3rem 0 0.5rem; }
+  .hero { display: flex; justify-content: center; align-items: flex-end; gap: 4.5rem; margin: 0.5rem 0 0; }
   .hero .side { text-align: center; min-width: 10rem; }
-  .hero .team { font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.6rem; }
-  .hero .final { font-size: 10rem; line-height: 1; }
-  .hero .colon { font-size: 5rem; line-height: 1; padding-bottom: 1.6rem; color: var(--border-hover); }
-  .verdict { font-family: var(--font-serif); font-size: 2.8rem; text-align: center; margin: 1.5rem 0 3.5rem; }
+  .hero .team { font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 0.3rem; }
+  .hero .final { font-size: 7rem; line-height: 1; }
+  .hero .colon { font-size: 4rem; line-height: 1; padding-bottom: 1rem; color: var(--border-hover); }
+  .verdict { font-family: var(--font-serif); font-size: 2.5rem; text-align: center; margin: 0.8rem 0 1.4rem; }
   .after { opacity: 0; transition: opacity 700ms var(--ease-out-expo); }
   .after.in { opacity: 1; }
   .rounds { border-top: 1px solid var(--border-hairline); }
-  .round { border-bottom: 1px solid var(--border-hairline); padding: 1.3rem 1rem; cursor: pointer;
-           opacity: 0; transform: translateY(12px); filter: blur(4px);
+  .round { border-bottom: 1px solid var(--border-hairline); padding: 0.65rem 1rem; cursor: pointer;
+           opacity: 0; transform: translateY(0.75rem); filter: blur(4px);
            transition: opacity 600ms var(--ease-out-expo), transform 600ms var(--ease-out-expo),
                        filter 600ms var(--ease-out-expo), background var(--duration-base); }
   .round.in { opacity: 1; transform: none; filter: none; }
@@ -80,44 +91,46 @@
   .round .summary { display: grid; grid-template-columns: 2.5rem minmax(0, 2.2fr) 4.5rem minmax(0, 1.6fr) 7rem;
                     column-gap: 2rem; align-items: center; font-size: 1.4rem; }
   .round .no, .round .text { color: var(--text-secondary); }
-  .round .name { font-size: 1.8rem; }
-  .round .text { font-size: 1.15rem; }
-  .thin { height: 6px; margin-top: 0.6rem; background: var(--surface-tag); }
+  .round .name { font-size: 1.7rem; line-height: 1.25; }
+  .round .text { font-size: 1.1rem; line-height: 1.3; }
+  .thin { height: 0.35rem; margin-top: 0.4rem; background: var(--surface-tag); }
   .thin .fill { height: 100%; width: 0; background: var(--chart-bar-fill); transition: width 900ms var(--ease-out-expo); }
-  .badge { justify-self: end; font-size: 1.15rem; padding: 0.3rem 1rem; border: 1px solid var(--border-hover);
+  .badge { justify-self: end; font-size: 1.1rem; padding: 0.25rem 1rem; border: 1px solid var(--border-hover);
            border-radius: 9999px; opacity: 0; transform: scale(0.8);
            transition: opacity 300ms, transform 400ms var(--ease-out-expo); }
   .badge.room { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
   .round.scored .badge { opacity: 1; transform: none; }
-  .details { display: none; padding: 1.6rem 0 0.2rem 4.5rem; }
+  .details { display: none; padding: 1.2rem 0 0.2rem 4.5rem; }
   .round.open .details { display: block; animation: appear 400ms var(--ease-out-expo); }
-  .hint { font-size: 1.1rem; color: var(--text-secondary); margin: 1rem 0 2.5rem; }
-  .stats { font-size: 1.5rem; }
-  .waiting { visibility: hidden; }
-  .appear { animation: appear 600ms var(--ease-out-expo); }
-  .winner { font-size: 2.6rem; border: 1px solid var(--border-hover); background: var(--surface-hover); padding: 1rem 1.4rem; }
-  footer { margin-top: 3rem; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; margin-top: 1rem; }
+  .foot .actions { display: flex; align-items: center; gap: 1rem; flex-shrink: 0; }
+  .hint { font-size: 1.1rem; color: var(--text-secondary); margin: 0 0.5rem 0 0; }
+  .stats { font-size: 1.3rem; margin: 0.3rem 0 0; }
 
-  /* Approved additions to the design system for this demo: the hopping hat and the glitter. */
-  .hat { width: 68px; height: 68px; margin: 0 8px 2px 0; transform-origin: 50% 60%;
-         animation: hat-hop 2.6s var(--ease-standard) infinite; }
+  /* Approved additions to the design system for this demo: the house logo with its hopping hat, and the glitter. */
+  .hat { transform-box: fill-box; transform-origin: 50% 60%; animation: hat-hop 2.6s var(--ease-standard) infinite; }
+  .glass { fill: #dbe6ec; animation: glow 6s ease-in-out infinite; }
+  .g2 { animation-delay: 0.6s; }
+  .g3 { animation-delay: 1.2s; }
+  .g4 { animation-delay: 1.8s; }
   .glitter { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
   @keyframes hat-hop {
     0% { transform: translateY(0) rotate(0deg); }
-    28% { transform: translateY(-30px) rotate(180deg); }
+    28% { transform: translateY(-60px) rotate(180deg); }
     56% { transform: translateY(0) rotate(360deg); }
-    68% { transform: translateY(-12px) rotate(360deg); }
+    68% { transform: translateY(-22px) rotate(360deg); }
     80%, 100% { transform: translateY(0) rotate(360deg); }
   }
+  @keyframes glow { 0%, 35% { fill: #dbe6ec; } 45%, 85% { fill: #ffd56b; } 95%, 100% { fill: #dbe6ec; } }
   @keyframes pulse { 50% { opacity: 0.45; } }
   @keyframes score-pop {
     0% { transform: translateY(0.5em) scale(0.6); opacity: 0; }
     55% { transform: translateY(0) scale(1.6); opacity: 1; }
     100% { transform: translateY(0) scale(1); }
   }
-  @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes appear { from { opacity: 0; transform: translateY(0.5rem); } }
   @media (prefers-reduced-motion: reduce) {
-    .hat, .asking, .pop, .appear, .round.open .details { animation: none; }
+    .hat, .glass, .asking, .pop, .appear, .round.open .details { animation: none; }
     .round, .thin .fill, .badge, .after { transition: none; }
   }
 </style>
@@ -127,17 +140,48 @@
 <body>
 <div class="page">
   <header class="top">
-    <span class="brand">Gillestugan mot Jev</span>
+    <div class="brand">
+      <!-- Original drawing of the hackathon house. The windows light up in turn and the hat hops on the ridge. -->
+      <svg class="logo" viewBox="0 -46 220 208" role="img" aria-label="The hackathon house wearing a Santa hat">
+        <rect x="20" y="86" width="44" height="74" fill="#a8261f"/>
+        <rect x="156" y="86" width="44" height="74" fill="#a8261f"/>
+        <path d="M14 88 L26 74 H64 V88 Z M206 88 L194 74 H156 V88 Z" fill="#8c1b16"/>
+        <path d="M20 88 h3 v72 h-3 Z M197 88 h3 v72 h-3 Z M34 98 h18 v30 h-18 Z M168 98 h18 v30 h-18 Z" fill="#ffffff"/>
+        <path class="glass" d="M36 100 h6 v26 h-6 Z M44 100 h6 v26 h-6 Z"/>
+        <path class="glass g4" d="M170 100 h6 v26 h-6 Z M178 100 h6 v26 h-6 Z"/>
+        <rect x="58" y="130" width="104" height="30" fill="#b8b6b0"/>
+        <path d="M58 145 H162 M84 130 V145 M118 130 V145 M144 130 V145 M70 145 V160 M102 145 V160 M132 145 V160"
+              fill="none" stroke="#98968f" stroke-width="1.5"/>
+        <path d="M110 28 L60 62 V130 H160 V62 Z" fill="#a8261f"/>
+        <path d="M61.5 63 V129 M158.5 63 V129" fill="none" stroke="#ffffff" stroke-width="3"/>
+        <path class="glass g2" d="M66 106 V78 Q87 64 108 78 V106 Z"/>
+        <path class="glass g3" d="M112 106 V78 Q133 64 154 78 V106 Z"/>
+        <path d="M66 106 V78 Q87 64 108 78 V106 Z M76.5 73 V106 M87 71 V106 M97.5 73 V106 M66 85 H108
+                 M112 106 V78 Q133 64 154 78 V106 Z M122.5 73 V106 M133 71 V106 M143.5 73 V106 M112 85 H154"
+              fill="none" stroke="#ffffff" stroke-width="2.4"/>
+        <path d="M60 106 h100 v3 h-100 Z M56 127 h108 v4 h-108 Z" fill="#ffffff"/>
+        <path d="M110 22 L46 66 M110 22 L174 66" fill="none" stroke="#8c1b16" stroke-width="7" stroke-linecap="round"/>
+        <rect x="200" y="128" width="18" height="32" fill="#232323"/>
+        <path d="M202 131 L216 157" stroke="#4a4a4a" stroke-width="2"/>
+        <circle cx="13" cy="151" r="10" fill="#5d7f3c"/>
+        <circle cx="25" cy="155" r="8" fill="#6b8f45"/>
+        <rect x="0" y="159" width="220" height="2" fill="#d0d0d0"/>
+        <g transform="translate(88 -14) scale(0.38)">
+          <g class="hat">
+            <path d="M20 90 C26 50 50 18 82 15 C100 13 111 30 107 54 C103 44 96 38 88 40 C93 56 97 74 100 90 Z" fill="#c81f2a"/>
+            <circle cx="107" cy="58" r="11" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+            <rect x="10" y="82" width="100" height="24" rx="12" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
+      <span>Gillestugan mot Jev</span>
+    </div>
     <div class="score" id="score" hidden>
       <span class="side">Room</span><span class="points" id="score-room">0</span>
       <span class="dash">:</span>
       <span class="points" id="score-jev">0</span><span class="side">Jev</span>
     </div>
-    <svg class="hat" viewBox="0 0 120 120" aria-hidden="true">
-      <path d="M20 90 C26 50 50 18 82 15 C100 13 111 30 107 54 C103 44 96 38 88 40 C93 56 97 74 100 90 Z" fill="#c81f2a"/>
-      <circle cx="107" cy="58" r="11" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
-      <rect x="10" y="82" width="100" height="24" rx="12" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
-    </svg>
+    <button class="secondary" id="restart" hidden>Start Over</button>
   </header>
   <main id="app"></main>
 </div>
@@ -150,6 +194,7 @@
   var TIMEOUT_MS = 6000;                     // a little longer than the server's own 5 s timeout
   var app = document.getElementById("app");
   var scoreboard = document.getElementById("score");
+  var restart = document.getElementById("restart");
   var points = { room: document.getElementById("score-room"), jev: document.getElementById("score-jev") };
   var SCORE_DELAY_MS = 2000;                 // the score follows the room's answer by two seconds
   var DEFAULT_ROWS = 7;                      // name rows shown at the start; more can be added
@@ -321,9 +366,10 @@
     renderRun++;
     app.replaceChildren();
     showScore();
-    if (!state.names.length) return renderSetup();
-    if (state.index >= state.names.length) renderResults(); else renderClaim();
-    app.append(el("footer", null, el("button", { className: "secondary", textContent: "Start Over", onclick: startOver })));
+    restart.hidden = !state.names.length;
+    if (!state.names.length) renderSetup();
+    else if (state.index >= state.names.length) renderResults();
+    else renderClaim();
   }
 
   function renderSetup() {
@@ -507,12 +553,13 @@
       hero,
       verdict,
       list,
-      el("p", { className: "hint", textContent: "Select a round to see where Jev stood." }),
-      after,
-      el("div", { className: "row" },
-        el("button", { className: "secondary", textContent: "Replay", onclick: render }),
-        el("button", { className: "secondary", textContent: "Back to Last Claim",
-          onclick: function () { state.index = n - 1; save(); render(); } }))
+      el("div", { className: "foot" },
+        after,
+        el("div", { className: "actions" },
+          el("p", { className: "hint", textContent: "Select a round to see where Jev stood." }),
+          el("button", { className: "secondary", textContent: "Replay", onclick: render }),
+          el("button", { className: "secondary", textContent: "Back to Last Claim",
+            onclick: function () { state.index = n - 1; save(); render(); } })))
     );
 
     if (reduce) {
@@ -531,6 +578,7 @@
     });
   }
 
+  restart.onclick = startOver;
   render();
 })();
 </script>
