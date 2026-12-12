@@ -1,20 +1,20 @@
 {
   "state": {
-    "situation": "Deltagare på ett hackathon i Sverige en lördag i december röstar ja eller nej med handuppräckning på omstridda julpåståenden.",
-    "rummet": "Vuxna, svensktalande deltagare med teknikintresse."
+    "situation": "Participants at a hackathon in Sweden, on a Saturday in December, each answer yes or no, out loud, to one contested Christmas claim.",
+    "room": "Adult, Swedish-speaking participants with an interest in technology."
   },
   "statements": [
-    {"id": "die_hard", "text": "Die Hard är en julfilm."},
-    {"id": "julmust", "text": "Julmust är godare än Coca-Cola."},
-    {"id": "lutfisk", "text": "Lutfisk hör hemma på julbordet."},
-    {"id": "julmusik_november", "text": "Det är okej att spela julmusik i november."},
-    {"id": "plastgran", "text": "En plastgran är lika bra som en riktig gran."},
-    {"id": "kalle_anka", "text": "Kalle Anka klockan 15 är ett måste på julafton."},
-    {"id": "pepparkaka_adelost", "text": "Pepparkakor är godast med ädelost."},
-    {"id": "julklappsrim", "text": "Varje julklapp ska ha ett rim."},
-    {"id": "presentkort", "text": "Ett presentkort är en bra julklapp."},
-    {"id": "kottfritt_julbord", "text": "Ett julbord utan kött är fortfarande ett julbord."},
-    {"id": "julafton_midsommar", "text": "Julafton är bättre än midsommarafton."},
-    {"id": "glogg_russin", "text": "Glögg ska drickas med russin och mandel."}
+    {"id": "die_hard", "text": "Die Hard is a Christmas movie."},
+    {"id": "santa_pepsi", "text": "Santa prefers Pepsi over Coca-Cola."},
+    {"id": "lutfisk", "text": "Lutfisk belongs on the Christmas table."},
+    {"id": "christmas_music_november", "text": "It is okay to play Christmas music in November."},
+    {"id": "plastic_tree", "text": "A plastic Christmas tree is just as good as a real one."},
+    {"id": "gingerbread_blue_cheese", "text": "Gingerbread cookies are best with blue cheese."},
+    {"id": "christmas_vs_midsummer", "text": "Christmas Eve is better than Midsummer's Eve."},
+    {"id": "donald_duck", "text": "Watching Donald Duck at 3 pm is a must on Christmas Eve."},
+    {"id": "gift_rhyme", "text": "Every Christmas gift should come with a rhyme."},
+    {"id": "gift_card", "text": "A gift card is a good Christmas gift."},
+    {"id": "meat_free_julbord", "text": "A Christmas buffet without meat is still a Christmas buffet."},
+    {"id": "glogg_raisins", "text": "Mulled wine (glögg) should be served with raisins and almonds."}
   ]
 }

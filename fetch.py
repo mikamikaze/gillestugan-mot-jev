@@ -2,6 +2,7 @@
 
 Usage:
   python fetch.py --test    send only the first statement, print request and raw response
+  python fetch.py           send all statements in ONE request, write results.json and results.js
 
 The key is read from the OPENROUTER_API_KEY environment variable or from .env.
 It is never printed.
@@ -11,6 +12,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -35,28 +37,32 @@ def load_key():
 def question(text):
     return {
         "type": "noul",
-        "instructions": f'Skulle en slumpvis vald person i rummet svara ja på påståendet: "{text}"?',
+        "instructions": f'Would a randomly chosen person in the room answer yes to the claim: "{text}"?',
         "criteria": {
-            "true": "Personen håller med om påståendet och röstar ja.",
-            "false": "Personen håller inte med om påståendet och röstar nej.",
+            "true": "The person agrees with the claim and votes yes.",
+            "false": "The person disagrees with the claim and votes no.",
         },
     }
 
 
 def main():
     sys.stdout.reconfigure(errors="replace")
-    if sys.argv[1:] != ["--test"]:
-        sys.exit("Only --test exists so far. The full run is added once the test call is approved.")
+    args = sys.argv[1:]
+    if args not in ([], ["--test"]):
+        sys.exit("Usage: python fetch.py [--test]")
+    test = args == ["--test"]
 
     data = json.loads((HERE / "statements.json").read_text(encoding="utf-8"))
-    statements = data["statements"][:1]
+    statements = data["statements"][:1] if test else data["statements"]
     body = {
         "model": MODEL,
         "state": data["state"],
         "questions": {s["id"]: question(s["text"]) for s in statements},
     }
-    print("REQUEST BODY")
-    print(json.dumps(body, indent=2, ensure_ascii=False))
+    if test:
+        print("REQUEST BODY")
+        print(json.dumps(body, indent=2, ensure_ascii=False))
+        print()
 
     request = urllib.request.Request(
         URL,
@@ -68,18 +74,45 @@ def main():
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            raw = response.read().decode("utf-8")
+        with urllib.request.urlopen(request, timeout=60) as http_response:
+            raw = http_response.read().decode("utf-8")
     except urllib.error.HTTPError as error:
         sys.exit(f"HTTP {error.code}: {error.read().decode('utf-8', 'replace')}")
     except urllib.error.URLError as error:
         sys.exit(f"Network error: {error.reason}")
 
-    print("\nRAW RESPONSE")
     try:
-        print(json.dumps(json.loads(raw), indent=2, ensure_ascii=False))
+        response = json.loads(raw)
     except json.JSONDecodeError:
-        print(raw)
+        sys.exit(f"Response is not JSON:\n{raw}")
+    print("RAW RESPONSE")
+    print(json.dumps(response, indent=2, ensure_ascii=False))
+    if test:
+        return
+
+    # A refusal or a missing answer means "not answered", never "no".
+    results = []
+    for s in statements:
+        answer = response.get("answers", {}).get(s["id"], {})
+        probability = answer.get("noul")
+        usable = answer.get("type") == "noul" and isinstance(probability, (int, float))
+        if not usable or not 0 <= probability <= 1:
+            sys.exit(f"\nNo usable answer for '{s['id']}': {answer}. Nothing written.")
+        results.append({"id": s["id"], "text": s["text"], "jev": probability})
+
+    out = json.dumps(
+        {
+            "model": response.get("model", MODEL),
+            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "statements": results,
+        },
+        indent=2,
+        ensure_ascii=False,
+    )
+    (HERE / "results.json").write_text(out + "\n", encoding="utf-8")
+    # Same data as a script, so index.html works when opened from disk (file://).
+    (HERE / "results.js").write_text("window.RESULTS = " + out + ";\n", encoding="utf-8")
+    print(f"\nWrote results.json and results.js ({len(results)} statements).")
 
 
 if __name__ == "__main__":

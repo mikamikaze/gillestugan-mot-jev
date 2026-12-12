@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gillestugan mot Jev</title>
+<style>
+  :root { --red: #a3131c; --red-dark: #6f0a11; --gold: #f6cd61; --ink: #4a070c; --soft: rgba(255, 255, 255, 0.86); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, "Segoe UI", sans-serif; color: #fff;
+         background: radial-gradient(ellipse at top, #c81f2a 0%, var(--red) 45%, var(--red-dark) 100%) fixed; }
+  /* Snow: two layers of dots drifting down. Each shift is one full tile, so the loop is seamless. */
+  body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
+  body::before { opacity: 0.5; animation: snow-near 16s linear infinite;
+    background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fff 0 3px, transparent 4px);
+    background-size: 190px 190px, 270px 270px; background-position: 0 0, 95px 130px; }
+  body::after { opacity: 0.3; animation: snow-far 26s linear infinite;
+    background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fff 0 4px, transparent 5px);
+    background-size: 330px 330px, 430px 430px; background-position: 160px 40px, 30px 210px; }
+  @keyframes snow-near { to { background-position: 0 190px, 95px 400px; } }
+  @keyframes snow-far { to { background-position: 160px 370px, 30px 640px; } }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  @media (prefers-reduced-motion: reduce) { body::before, body::after, .asking { animation: none; } }
+
+  main { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 3vh 4vw; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; margin: 0 0 1rem; }
+  h1::before, h1::after { content: "\2744"; color: var(--gold); }
+  h1::before { margin-right: 0.4em; }
+  h1::after { margin-left: 0.4em; }
+  p { margin: 0 0 1rem; }
+  .meta { font-size: 1.6rem; color: var(--soft); }
+  .who { font-size: 2.6rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--gold); }
+  .claim { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.6rem, 5vw, 4.6rem); font-weight: 700;
+           line-height: 1.15; margin: 0 0 2.5rem; }
+  .big { font-size: 2.4rem; font-weight: 700; }
+  .asking { animation: pulse 1.2s ease-in-out infinite; }
+  .row { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
+  button { font: inherit; font-size: 2rem; font-weight: 700; padding: 0.5em 1.4em; border: 3px solid #fff;
+           border-radius: 999px; background: #fff; color: var(--red-dark); cursor: pointer; }
+  button.secondary { background: transparent; color: #fff; font-size: 1.2rem; border-width: 2px; }
+  textarea { display: block; font: inherit; font-size: 1.6rem; width: 100%; max-width: 32rem; height: 17rem;
+             padding: 0.5rem; border: 3px solid var(--gold); border-radius: 12px; margin: 0.5rem 0 1rem;
+             background: #fff; color: #111; }
+  label { font-size: 1.6rem; font-weight: 700; }
+  .error { color: var(--gold); font-size: 1.5rem; font-weight: 700; min-height: 1.5em; }
+  .bar { position: relative; height: 3rem; background: rgba(255, 255, 255, 0.22); border-radius: 10px; margin: 0.6rem 0; }
+  .bar .fill { height: 100%; background: var(--gold); border-radius: 10px; }
+  .bar .mid { position: absolute; left: 50%; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; background: #fff;
+              border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+  .scale { display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--soft); margin: 0.6rem 0 1rem; }
+  .board { display: grid; grid-template-columns: auto minmax(0, 2fr) auto auto minmax(0, 1.1fr) auto auto;
+           gap: 0.5rem 1.5rem; align-items: center; font-size: 1.5rem; margin: 1.5rem 0 2rem; }
+  .board .head { font-size: 1.1rem; color: var(--soft); font-weight: 700; }
+  .board .name { font-weight: 800; font-size: 1.7rem; }
+  .board .text { font-size: 1.1rem; color: var(--soft); }
+  .board .bar { height: 1.8rem; margin: 0; }
+  .board .num { font-weight: 800; font-size: 1.8rem; text-align: right; }
+  .board .right { text-align: right; }
+  .winner { background: var(--gold); color: var(--ink); border-radius: 16px; padding: 0.6rem 1.2rem; }
+  .stats { font-size: 1.6rem; }
+  footer { margin-top: 3rem; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="results.js"></script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "gillestugan-mot-jev-v2";
+  var LIVE = location.protocol !== "file:";  // served by server.py: ask Jev live. Opened from disk: cached answers.
+  var TIMEOUT_MS = 6000;                     // a little longer than the server's own 5 s timeout
+  var app = document.getElementById("app");
+  var claims = window.RESULTS && window.RESULTS.statements;
+  var pending = {};                          // claim index -> a live request is in flight
+
+  function el(tag, props) {
+    var node = Object.assign(document.createElement(tag), props || {});
+    for (var i = 2; i < arguments.length; i++) node.append(arguments[i]);
+    return node;
+  }
+
+  if (!claims) {
+    app.append(el("h1", { textContent: "Gillestugan mot Jev" }),
+               el("p", { className: "meta", textContent: "results.js was not found. Run: python fetch.py" }));
+    return;
+  }
+
+  // names: one per participant. answers[i]: true = yes, false = no, null = not answered yet.
+  // jev[i]: { p: probability shown, ms: response time or null, live: asked now (true) or cached (false) }.
+  // index: the claim on screen; index === names.length means the result view.
+  var state = load();
+
+  function load() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY));
+      if (saved && Array.isArray(saved.names) && Array.isArray(saved.jev) && saved.names.length <= claims.length) return saved;
+    } catch (e) { /* no saved state */ }
+    return { names: [], answers: [], jev: [], index: 0 };
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+
+  function percent(p) { return Math.round(p * 100) + " %"; }
+
+  // How wrong Jev was, in percentage points: yes counts as 100, no as 0.
+  function gap(i) { return Math.abs((state.answers[i] ? 1 : 0) - state.jev[i].p) * 100; }
+
+  function cachedAnswer(i) { return { p: claims[i].jev, ms: null, live: false }; }
+
+  // Ask Jev through server.py. Any failure or timeout falls back to the cached answer.
+  function askJev(i) {
+    if (pending[i]) return;
+    pending[i] = true;
+    var asked = state;
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
+    function done(result) {
+      clearTimeout(timer);
+      delete pending[i];
+      if (asked !== state) return;  // "Start over" was pressed meanwhile
+      state.jev[i] = result;
+      save();
+      render();
+    }
+    fetch("/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ id: claims[i].id }), signal: controller.signal })
+      .then(function (response) { if (!response.ok) throw new Error("HTTP " + response.status); return response.json(); })
+      .then(function (data) {
+        if (typeof data.jev !== "number") throw new Error("no probability");
+        done({ p: data.jev, ms: data.ms, live: true });
+      })
+      .catch(function () { done(cachedAnswer(i)); });
+  }
+
+  function bar(fraction, showMiddle) {
+    var node = el("div", { className: "bar" }, el("div", { className: "fill" }));
+    node.firstChild.style.width = (fraction * 100) + "%";
+    if (showMiddle) node.append(el("div", { className: "mid" }));
+    return node;
+  }
+
+  function startOver() {
+    if (!confirm("Start over? Names and answers are cleared.")) return;
+    state = { names: [], answers: [], jev: [], index: 0 };
+    save();
+    render();
+  }
+
+  function render() {
+    app.replaceChildren();
+    if (!state.names.length) return renderSetup();
+    if (state.index >= state.names.length) renderResults(); else renderClaim();
+    app.append(el("footer", null, el("button", { className: "secondary", textContent: "Start over", onclick: startOver })));
+  }
+
+  function renderSetup() {
+    var input = el("textarea", { id: "names" });
+    var error = el("p", { className: "error" });
+    function start() {
+      var names = input.value.split("\n").map(function (n) { return n.trim(); }).filter(Boolean);
+      if (!names.length) { error.textContent = "Add at least one name."; return; }
+      if (names.length > claims.length) { error.textContent = "At most " + claims.length + " participants."; return; }
+      state = { names: names, answers: [], jev: [], index: 0 };
+      save();
+      render();
+    }
+    app.append(
+      el("h1", { textContent: "Gillestugan mot Jev" }),
+      el("p", { className: "meta", textContent: "Each participant answers yes or no to one Christmas claim. " +
+        "Then Jev is asked. Whoever fools Jev most wins." }),
+      el("label", { htmlFor: "names", textContent: "Participants, one name per line (max " + claims.length + ")" }),
+      input,
+      el("p", { className: "meta", textContent: "Names stay in this browser only. " +
+        (LIVE ? "Jev is asked live for each claim." : "Opened from disk: cached Jev answers are used.") }),
+      error,
+      el("button", { textContent: "Start", onclick: start })
+    );
+  }
+
+  function renderClaim() {
+    var i = state.index, n = state.names.length, name = state.names[i], answer = state.answers[i];
+    function setAnswer(value) { state.answers[i] = value; save(); render(); }
+    function go(step) { state.index = i + step; save(); render(); }
+
+    app.append(
+      el("p", { className: "meta", textContent: "Claim " + (i + 1) + " of " + n }),
+      el("p", { className: "who", textContent: name + ", do you agree?" }),
+      el("p", { className: "claim", textContent: claims[i].text })
+    );
+
+    if (answer == null) {
+      app.append(el("div", { className: "row" },
+        el("button", { textContent: "Yes", onclick: function () { setAnswer(true); } }),
+        el("button", { textContent: "No", onclick: function () { setAnswer(false); } })));
+      return;
+    }
+
+    app.append(el("p", { className: "big", textContent: name + " says " + (answer ? "YES" : "NO") + "." }));
+
+    if (!state.jev[i]) {
+      if (LIVE) {
+        askJev(i);
+        app.append(el("p", { className: "big asking", textContent: "Asking Jev…" }));
+        return;
+      }
+      state.jev[i] = cachedAnswer(i);
+      save();
+    }
+
+    var jev = state.jev[i];
+    app.append(
+      el("p", { className: "big", textContent: "Jev: " + percent(jev.p) + " chance of yes" }),
+      bar(jev.p, true),
+      el("div", { className: "scale" }, el("span", { textContent: "0 % no" }), el("span", { textContent: "50 %" }),
+        el("span", { textContent: "100 % yes" })),
+      el("p", { className: "meta", textContent: jev.live ? "Jev answered live in " + jev.ms + " ms."
+        : "Cached answer. Jev was not reached live." }),
+      el("p", { className: "big", textContent: "Jev was off by " + Math.round(gap(i)) + " points." }),
+      el("div", { className: "row" },
+        el("button", { textContent: i + 1 < n ? "Next claim" : "Show results", onclick: function () { go(1); } }),
+        el("button", { className: "secondary", textContent: "Change answer", onclick: function () { setAnswer(null); } }))
+    );
+  }
+
+  function renderResults() {
+    var n = state.names.length;
+    var rows = state.names.map(function (name, i) {
+      return { name: name, text: claims[i].text, answer: state.answers[i], jev: state.jev[i], gap: gap(i) };
+    }).sort(function (a, b) { return b.gap - a.gap; });
+    var winners = rows.filter(function (r) { return r.gap === rows[0].gap; }).map(function (r) { return r.name; });
+    var average = rows.reduce(function (sum, r) { return sum + r.gap; }, 0) / n;
+    // Exactly 50 % is on neither side.
+    var rightSide = rows.filter(function (r) { return r.jev.p !== 0.5 && (r.jev.p > 0.5) === r.answer; }).length;
+    var live = rows.filter(function (r) { return r.jev.live; });
+    var averageMs = live.reduce(function (sum, r) { return sum + r.jev.ms; }, 0) / live.length;
+
+    var board = el("div", { className: "board" });
+    ["#", "Participant and claim", "Answer", "Jev said yes", "How wrong Jev was", "Points", "Response"].forEach(function (h) {
+      board.append(el("div", { className: "head", textContent: h }));
+    });
+    rows.forEach(function (r, rank) {
+      board.append(
+        el("div", { className: "num", textContent: String(rank + 1) }),
+        el("div", null, el("div", { className: "name", textContent: r.name }), el("div", { className: "text", textContent: r.text })),
+        el("div", { textContent: r.answer ? "YES" : "NO" }),
+        el("div", { textContent: percent(r.jev.p) }),
+        bar(r.gap / 100, false),
+        el("div", { className: "num", textContent: String(Math.round(r.gap)) }),
+        el("div", { className: "right", textContent: r.jev.live ? r.jev.ms + " ms" : "cached" })
+      );
+    });
+
+    app.append(
+      el("h1", { textContent: "Who fooled Jev most?" }),
+      el("p", { className: "big winner", textContent: (winners.length > 1 ? "Tie: " : "Winner: ") + winners.join(" and ") +
+        ". Jev was off by " + Math.round(rows[0].gap) + " points." }),
+      board,
+      el("p", { className: "stats", textContent: "Jev's average gap: " + Math.round(average) + " points (always guessing 50 % gives 50)." }),
+      el("p", { className: "stats", textContent: "Jev on the right side of 50 %: " + rightSide + " of " + n + " claims." })
+    );
+    if (live.length) {
+      app.append(el("p", { className: "stats", textContent: "Jev's average response time: " + Math.round(averageMs) +
+        " ms over " + live.length + " live " + (live.length === 1 ? "answer" : "answers") + "." }));
+    }
+    app.append(el("div", { className: "row" }, el("button", { className: "secondary", textContent: "Back to last claim",
+      onclick: function () { state.index = n - 1; save(); render(); } })));
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
