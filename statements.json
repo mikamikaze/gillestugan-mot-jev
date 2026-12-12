@@ -1,0 +1,20 @@
+{
+  "state": {
+    "situation": "Deltagare på ett hackathon i Sverige en lördag i december röstar ja eller nej med handuppräckning på omstridda julpåståenden.",
+    "rummet": "Vuxna, svensktalande deltagare med teknikintresse."
+  },
+  "statements": [
+    {"id": "die_hard", "text": "Die Hard är en julfilm."},
+    {"id": "julmust", "text": "Julmust är godare än Coca-Cola."},
+    {"id": "lutfisk", "text": "Lutfisk hör hemma på julbordet."},
+    {"id": "julmusik_november", "text": "Det är okej att spela julmusik i november."},
+    {"id": "plastgran", "text": "En plastgran är lika bra som en riktig gran."},
+    {"id": "kalle_anka", "text": "Kalle Anka klockan 15 är ett måste på julafton."},
+    {"id": "pepparkaka_adelost", "text": "Pepparkakor är godast med ädelost."},
+    {"id": "julklappsrim", "text": "Varje julklapp ska ha ett rim."},
+    {"id": "presentkort", "text": "Ett presentkort är en bra julklapp."},
+    {"id": "kottfritt_julbord", "text": "Ett julbord utan kött är fortfarande ett julbord."},
+    {"id": "julafton_midsommar", "text": "Julafton är bättre än midsommarafton."},
+    {"id": "glogg_russin", "text": "Glögg ska drickas med russin och mandel."}
+  ]
+}
