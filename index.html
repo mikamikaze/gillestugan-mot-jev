@@ -5,64 +5,119 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gillestugan mot Jev</title>
 <style>
-  :root { --red: #a3131c; --red-dark: #6f0a11; --gold: #f6cd61; --ink: #4a070c; --soft: rgba(255, 255, 255, 0.86); }
+  /* Madder design system, light theme. Token values are inlined so the page works from disk. */
+  :root {
+    --surface-bg: #ffffff; --surface-hover: #f7f7f7; --surface-tag: #f2f1ef;
+    --text-primary: #121212; --text-secondary: #606060;
+    --border-hairline: #e6e6e6; --border-hover: #d0d0d0; --chart-bar-fill: #000000;
+    --primary: hsl(240 5.9% 10%); --primary-foreground: hsl(0 0% 98%); --input: hsl(240 5.9% 90%);
+    --destructive-text: hsl(0 84.2% 46%);
+    --weight-normal: 400; --weight-medium: 500;
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1); --duration-base: 200ms;
+    --font-sans: "Hedvig Letters Sans", system-ui, sans-serif;
+    --font-serif: "Hedvig Letters Serif", Georgia, serif;
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; font-family: system-ui, "Segoe UI", sans-serif; color: #fff;
-         background: radial-gradient(ellipse at top, #c81f2a 0%, var(--red) 45%, var(--red-dark) 100%) fixed; }
-  /* Snow: two layers of dots drifting down. Each shift is one full tile, so the loop is seamless. */
-  body::before, body::after { content: ""; position: fixed; inset: 0; pointer-events: none; }
-  body::before { opacity: 0.5; animation: snow-near 16s linear infinite;
-    background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fff 0 3px, transparent 4px);
-    background-size: 190px 190px, 270px 270px; background-position: 0 0, 95px 130px; }
-  body::after { opacity: 0.3; animation: snow-far 26s linear infinite;
-    background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fff 0 4px, transparent 5px);
-    background-size: 330px 330px, 430px 430px; background-position: 160px 40px, 30px 210px; }
-  @keyframes snow-near { to { background-position: 0 190px, 95px 400px; } }
-  @keyframes snow-far { to { background-position: 160px 370px, 30px 640px; } }
-  @keyframes pulse { 50% { opacity: 0.45; } }
-  @media (prefers-reduced-motion: reduce) { body::before, body::after, .asking { animation: none; } }
-
-  main { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 3vh 4vw; }
-  h1 { font-family: Georgia, "Times New Roman", serif; font-size: 3rem; margin: 0 0 1rem; }
-  h1::before, h1::after { content: "\2744"; color: var(--gold); }
-  h1::before { margin-right: 0.4em; }
-  h1::after { margin-left: 0.4em; }
+  body { margin: 0; font-family: var(--font-sans); font-weight: var(--weight-normal); background: var(--surface-bg);
+         color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+  .page { max-width: 1300px; margin: 0 auto; padding: 0 4vw 3vh; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; height: 124px;
+         border-bottom: 1px solid var(--border-hairline); margin-bottom: 3vh; }
+  .brand { font-size: 1.3rem; color: var(--text-secondary); padding-bottom: 14px; }
+  .score { display: flex; align-items: baseline; gap: 0.9rem; padding-bottom: 4px; }
+  .score[hidden] { display: none; }
+  .score .side { font-size: 1.5rem; color: var(--text-secondary); }
+  .score .points { display: inline-block; min-width: 1ch; text-align: center; font-size: 4.6rem; line-height: 1;
+                   font-weight: var(--weight-medium); }
+  .score .dash { font-size: 3rem; line-height: 1; color: var(--border-hover); }
+  .score .pop { animation: score-pop 900ms var(--ease-out-expo); }
+  h1, .claim, .who, .winner { font-family: var(--font-serif); font-weight: var(--weight-normal); line-height: 1.25; }
+  h1 { font-size: 3rem; margin: 0 0 1rem; }
   p { margin: 0 0 1rem; }
-  .meta { font-size: 1.6rem; color: var(--soft); }
-  .who { font-size: 2.6rem; font-weight: 700; margin: 1.5rem 0 0.5rem; color: var(--gold); }
-  .claim { font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.6rem, 5vw, 4.6rem); font-weight: 700;
-           line-height: 1.15; margin: 0 0 2.5rem; }
-  .big { font-size: 2.4rem; font-weight: 700; }
-  .asking { animation: pulse 1.2s ease-in-out infinite; }
-  .row { display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
-  button { font: inherit; font-size: 2rem; font-weight: 700; padding: 0.5em 1.4em; border: 3px solid #fff;
-           border-radius: 999px; background: #fff; color: var(--red-dark); cursor: pointer; }
-  button.secondary { background: transparent; color: #fff; font-size: 1.2rem; border-width: 2px; }
-  textarea { display: block; font: inherit; font-size: 1.6rem; width: 100%; max-width: 32rem; height: 17rem;
-             padding: 0.5rem; border: 3px solid var(--gold); border-radius: 12px; margin: 0.5rem 0 1rem;
-             background: #fff; color: #111; }
-  label { font-size: 1.6rem; font-weight: 700; }
-  .error { color: var(--gold); font-size: 1.5rem; font-weight: 700; min-height: 1.5em; }
-  .bar { position: relative; height: 3rem; background: rgba(255, 255, 255, 0.22); border-radius: 10px; margin: 0.6rem 0; }
-  .bar .fill { height: 100%; background: var(--gold); border-radius: 10px; }
-  .bar .mid { position: absolute; left: 50%; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; background: #fff;
-              border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
-  .scale { display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--soft); margin: 0.6rem 0 1rem; }
+  .meta { font-size: 1.5rem; color: var(--text-secondary); }
+  .who { font-size: 2.4rem; margin: 1rem 0 0.5rem; }
+  .muted { color: var(--text-secondary); }
+  .claim { font-size: clamp(2.6rem, 5vw, 4.6rem); margin: 0 0 2.5rem; }
+  .big { font-size: 2.2rem; font-weight: var(--weight-medium); }
+  .asking { color: var(--text-secondary); animation: pulse 1.2s var(--ease-standard) infinite; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 1.5rem 0; }
+  button { font: inherit; font-size: 1.8rem; font-weight: var(--weight-medium); padding: 0.5em 1.4em; border-radius: 0;
+           border: 1px solid var(--primary); background: var(--primary); color: var(--primary-foreground);
+           cursor: pointer; transition: opacity var(--duration-base), background var(--duration-base), border-color var(--duration-base); }
+  button:hover { opacity: 0.9; }
+  button.secondary { background: transparent; color: var(--text-primary); border-color: var(--border-hairline); font-size: 1.15rem; }
+  button.secondary:hover { opacity: 1; background: var(--surface-hover); border-color: var(--border-hover); }
+  .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5vw; align-items: start; }
+  .rules { margin: 0; padding-left: 1.3em; font-size: 1.7rem; line-height: 1.4; }
+  .rules li { margin-bottom: 0.9rem; padding-left: 0.3em; }
+  .label { font-size: 1.5rem; font-weight: var(--weight-medium); margin: 0.9rem 0 0.8rem; }
+  .names { display: grid; gap: 8px; margin-bottom: 0.8rem; }
+  .names input { font: inherit; font-size: 1.5rem; width: 100%; padding: 0.45rem 0.7rem; border: 1px solid var(--input);
+                 border-radius: 0; background: var(--surface-bg); color: var(--text-primary); }
+  .names input:focus { outline: none; border-color: var(--primary); }
+  .note { font-size: 1.15rem; color: var(--text-secondary); margin-top: 1rem; }
+  .error { color: var(--destructive-text); font-size: 1.4rem; min-height: 1.5em; }
+  .bar { position: relative; height: 3rem; background: var(--surface-tag); border: 1px solid var(--border-hairline); margin: 0.6rem 0; }
+  .bar .fill { height: 100%; background: var(--chart-bar-fill); }
+  .bar .mid { position: absolute; left: 50%; top: -9px; bottom: -9px; border-left: 2px dashed #888888; }
+  .bar .mark { position: absolute; top: -9px; bottom: -9px; width: 16px; margin-left: -8px; background: var(--chart-bar-fill); }
+  .scale { display: flex; justify-content: space-between; font-size: 1.2rem; color: var(--text-secondary); margin: 0.8rem 0 1rem; }
   .board { display: grid; grid-template-columns: auto minmax(0, 2fr) auto auto minmax(0, 1.1fr) auto auto;
-           gap: 0.5rem 1.5rem; align-items: center; font-size: 1.5rem; margin: 1.5rem 0 2rem; }
-  .board .head { font-size: 1.1rem; color: var(--soft); font-weight: 700; }
-  .board .name { font-weight: 800; font-size: 1.7rem; }
-  .board .text { font-size: 1.1rem; color: var(--soft); }
-  .board .bar { height: 1.8rem; margin: 0; }
-  .board .num { font-weight: 800; font-size: 1.8rem; text-align: right; }
+           column-gap: 1.5rem; align-items: center; font-size: 1.5rem; margin: 1.5rem 0 2rem; }
+  .board > div { padding: 0.45rem 0; }
+  .board .head { font-size: 1.1rem; color: var(--text-secondary); }
+  .board .line { grid-column: 1 / -1; padding: 0; border-top: 1px solid var(--border-hairline); }
+  .board .name { font-size: 1.7rem; font-weight: var(--weight-medium); }
+  .board .text { font-size: 1.1rem; color: var(--text-secondary); }
+  .board .bar { height: 1.6rem; margin: 0; padding: 0; }
+  .board .num { font-size: 1.8rem; font-weight: var(--weight-medium); text-align: right; }
   .board .right { text-align: right; }
-  .winner { background: var(--gold); color: var(--ink); border-radius: 16px; padding: 0.6rem 1.2rem; }
-  .stats { font-size: 1.6rem; }
+  .waiting { visibility: hidden; }
+  .appear { animation: appear 600ms var(--ease-out-expo); }
+  .winner { font-size: 2.6rem; border: 1px solid var(--border-hover); background: var(--surface-hover); padding: 1rem 1.4rem; }
+  .stats { font-size: 1.5rem; }
   footer { margin-top: 3rem; }
+
+  /* Approved additions to the design system for this demo: the hopping hat and the glitter. */
+  .hat { width: 68px; height: 68px; margin: 0 8px 2px 0; transform-origin: 50% 60%;
+         animation: hat-hop 2.6s var(--ease-standard) infinite; }
+  .glitter { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+  @keyframes hat-hop {
+    0% { transform: translateY(0) rotate(0deg); }
+    28% { transform: translateY(-30px) rotate(180deg); }
+    56% { transform: translateY(0) rotate(360deg); }
+    68% { transform: translateY(-12px) rotate(360deg); }
+    80%, 100% { transform: translateY(0) rotate(360deg); }
+  }
+  @keyframes pulse { 50% { opacity: 0.45; } }
+  @keyframes score-pop {
+    0% { transform: translateY(0.5em) scale(0.6); opacity: 0; }
+    55% { transform: translateY(0) scale(1.6); opacity: 1; }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes appear { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .hat, .asking, .score .pop, .appear { animation: none; } }
 </style>
+<link rel="stylesheet" media="print" onload="this.media='all'"
+      href="https://fonts.googleapis.com/css2?family=Hedvig+Letters+Sans&family=Hedvig+Letters+Serif:opsz@12..24&display=swap">
 </head>
 <body>
-<main id="app"></main>
+<div class="page">
+  <header class="top">
+    <span class="brand">Gillestugan mot Jev</span>
+    <div class="score" id="score" hidden>
+      <span class="side">Room</span><span class="points" id="score-room">0</span>
+      <span class="dash">:</span>
+      <span class="points" id="score-jev">0</span><span class="side">Jev</span>
+    </div>
+    <svg class="hat" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M20 90 C26 50 50 18 82 15 C100 13 111 30 107 54 C103 44 96 38 88 40 C93 56 97 74 100 90 Z" fill="#c81f2a"/>
+      <circle cx="107" cy="58" r="11" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+      <rect x="10" y="82" width="100" height="24" rx="12" fill="#ffffff" stroke="#d0d0d0" stroke-width="2"/>
+    </svg>
+  </header>
+  <main id="app"></main>
+</div>
 <script src="results.js"></script>
 <script>
 (function () {
@@ -71,6 +126,11 @@
   var LIVE = location.protocol !== "file:";  // served by server.py: ask Jev live. Opened from disk: cached answers.
   var TIMEOUT_MS = 6000;                     // a little longer than the server's own 5 s timeout
   var app = document.getElementById("app");
+  var scoreboard = document.getElementById("score");
+  var points = { room: document.getElementById("score-room"), jev: document.getElementById("score-jev") };
+  var SCORE_DELAY_MS = 2000;                 // the score follows the room's answer by two seconds
+  var DEFAULT_ROWS = 7;                      // name rows shown at the start; more can be added
+  var held = {}, holdToken = 0;              // claim index -> its point is not on the scoreboard yet
   var claims = window.RESULTS && window.RESULTS.statements;
   var pending = {};                          // claim index -> a live request is in flight
 
@@ -81,8 +141,7 @@
   }
 
   if (!claims) {
-    app.append(el("h1", { textContent: "Gillestugan mot Jev" }),
-               el("p", { className: "meta", textContent: "results.js was not found. Run: python fetch.py" }));
+    app.append(el("p", { className: "meta", textContent: "results.js was not found. Run: python fetch.py" }));
     return;
   }
 
@@ -105,8 +164,47 @@
 
   function percent(p) { return Math.round(p * 100) + " %"; }
 
-  // How wrong Jev was, in percentage points: yes counts as 100, no as 0.
-  function gap(i) { return Math.abs((state.answers[i] ? 1 : 0) - state.jev[i].p) * 100; }
+  // Jev's prediction from its chance of yes: true = yes, false = no, null = exactly 50 %, no prediction.
+  function prediction(p) { return p === 0.5 ? null : p > 0.5; }
+
+  // How sure Jev was of its prediction, from 0.5 to 1.
+  function sure(p) { return Math.max(p, 1 - p); }
+
+  // Who takes round i: "jev" when its prediction matched the answer, "room" when it did not, null at exactly 50 %.
+  function point(i) {
+    var guess = prediction(state.jev[i].p);
+    return guess === null ? null : guess === state.answers[i] ? "jev" : "room";
+  }
+
+  // A round counts once the answer is in, Jev's prediction is on screen and the two-second hold is over.
+  function score() {
+    var total = { room: 0, jev: 0 };
+    state.names.forEach(function (name, i) {
+      if (state.answers[i] != null && state.jev[i] && !held[i] && point(i)) total[point(i)]++;
+    });
+    return total;
+  }
+
+  // Put the score in the header. A number that changes pops in.
+  function showScore() {
+    var total = score();
+    scoreboard.hidden = !state.names.length;
+    ["room", "jev"].forEach(function (side) {
+      var node = points[side], value = String(total[side]);
+      if (node.textContent === value) return;
+      node.textContent = value;
+      node.classList.remove("pop");
+      void node.offsetWidth;  // restart the animation
+      node.classList.add("pop");
+    });
+  }
+
+  // The hold is over: show the verdict that was waiting and update the score, without redrawing the buttons.
+  function settle() {
+    var waiting = app.querySelector(".waiting");
+    if (waiting) waiting.classList.replace("waiting", "appear");
+    showScore();
+  }
 
   function cachedAnswer(i) { return { p: claims[i].jev, ms: null, live: false }; }
 
@@ -135,70 +233,144 @@
       .catch(function () { done(cachedAnswer(i)); });
   }
 
-  function bar(fraction, showMiddle) {
+  function bar(fraction) {
     var node = el("div", { className: "bar" }, el("div", { className: "fill" }));
     node.firstChild.style.width = (fraction * 100) + "%";
-    if (showMiddle) node.append(el("div", { className: "mid" }));
     return node;
+  }
+
+  // A scale from "sure of no" to "sure of yes" with a marker at Jev's chance of yes.
+  function mark(p) {
+    var node = el("div", { className: "bar" }, el("div", { className: "mid" }), el("div", { className: "mark" }));
+    node.lastChild.style.left = (p * 100) + "%";
+    return node;
+  }
+
+  // Glitter sprays upward from (x, y) and falls back down. Skipped when the system asks for reduced motion.
+  function glitter(x, y) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var canvas = el("canvas", { className: "glitter", width: window.innerWidth, height: window.innerHeight });
+    var ctx = canvas.getContext("2d");
+    var colors = ["#d4af37", "#f6cd61", "#b8860b", "#9a9a9a", "#c81f2a", "#121212"];
+    var parts = [];
+    for (var k = 0; k < 170; k++) {
+      var angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
+      var speed = 6 + Math.random() * 17;
+      parts.push({ x: x, y: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, size: 4 + Math.random() * 9,
+                   spin: Math.random() * 6.28, turn: (Math.random() - 0.5) * 0.5, color: colors[k % colors.length] });
+    }
+    var started = performance.now(), duration = 1900;
+    document.body.append(canvas);
+    function frame(now) {
+      var t = (now - started) / duration;
+      if (t >= 1) { canvas.remove(); return; }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      parts.forEach(function (p) {
+        p.vy += 0.45; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.spin += p.turn;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.spin);
+        ctx.globalAlpha = (1 - t) * (0.55 + 0.45 * Math.abs(Math.sin(p.spin * 3)));  // twinkle while fading
+        ctx.fillStyle = p.color;
+        ctx.beginPath();  // four-point sparkle
+        ctx.moveTo(0, -p.size);
+        ctx.quadraticCurveTo(0, 0, p.size, 0);
+        ctx.quadraticCurveTo(0, 0, 0, p.size);
+        ctx.quadraticCurveTo(0, 0, -p.size, 0);
+        ctx.quadraticCurveTo(0, 0, 0, -p.size);
+        ctx.fill();
+        ctx.restore();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   function startOver() {
     if (!confirm("Start over? Names and answers are cleared.")) return;
     state = { names: [], answers: [], jev: [], index: 0 };
+    held = {};
     save();
     render();
   }
 
   function render() {
     app.replaceChildren();
+    showScore();
     if (!state.names.length) return renderSetup();
     if (state.index >= state.names.length) renderResults(); else renderClaim();
-    app.append(el("footer", null, el("button", { className: "secondary", textContent: "Start over", onclick: startOver })));
+    app.append(el("footer", null, el("button", { className: "secondary", textContent: "Start Over", onclick: startOver })));
   }
 
   function renderSetup() {
-    var input = el("textarea", { id: "names" });
+    var rows = el("div", { className: "names" });
     var error = el("p", { className: "error" });
+    var add = el("button", { className: "secondary", textContent: "Add Participant", onclick: addRow });
+    function addRow() {
+      var number = rows.children.length + 1;
+      rows.append(el("input", { type: "text", placeholder: "Participant " + number, ariaLabel: "Participant " + number }));
+      add.hidden = number >= claims.length;  // one claim per participant
+    }
     function start() {
-      var names = input.value.split("\n").map(function (n) { return n.trim(); }).filter(Boolean);
+      var names = Array.prototype.map.call(rows.children, function (input) { return input.value.trim(); }).filter(Boolean);
       if (!names.length) { error.textContent = "Add at least one name."; return; }
-      if (names.length > claims.length) { error.textContent = "At most " + claims.length + " participants."; return; }
       state = { names: names, answers: [], jev: [], index: 0 };
       save();
       render();
     }
-    app.append(
-      el("h1", { textContent: "Gillestugan mot Jev" }),
-      el("p", { className: "meta", textContent: "Each participant answers yes or no to one Christmas claim. " +
-        "Then Jev is asked. Whoever fools Jev most wins." }),
-      el("label", { htmlFor: "names", textContent: "Participants, one name per line (max " + claims.length + ")" }),
-      input,
-      el("p", { className: "meta", textContent: "Names stay in this browser only. " +
-        (LIVE ? "Jev is asked live for each claim." : "Opened from disk: cached Jev answers are used.") }),
-      error,
-      el("button", { textContent: "Start", onclick: start })
-    );
+    for (var k = 0; k < Math.min(DEFAULT_ROWS, claims.length); k++) addRow();
+
+    var rules = el("ol", { className: "rules" });
+    ["Each participant gets one Christmas claim and answers yes or no.",
+     "Jev, a decision model, then predicts how a person in this room would answer.",
+     "A wrong prediction is a point to the room. A right prediction is a point to Jev.",
+     "At exactly 50 %, nobody scores.",
+     "Most points after the last claim wins."].forEach(function (rule) {
+      rules.append(el("li", { textContent: rule }));
+    });
+
+    app.append(el("div", { className: "setup" },
+      el("section", null, el("h1", { textContent: "The room against Jev" }), rules),
+      el("section", null,
+        el("p", { className: "label", textContent: "Participants" }),
+        rows,
+        add,
+        el("p", { className: "note", textContent: "Names stay in this browser only. " +
+          (LIVE ? "Jev is asked live for each claim." : "Opened from disk: cached Jev answers are used.") }),
+        error,
+        el("button", { textContent: "Start", onclick: start }))));
   }
 
   function renderClaim() {
     var i = state.index, n = state.names.length, name = state.names[i], answer = state.answers[i];
     function setAnswer(value) { state.answers[i] = value; save(); render(); }
-    function go(step) { state.index = i + step; save(); render(); }
+    function go(step) { held = {}; state.index = i + step; save(); render(); }
+    function choose(event, value) {
+      var box = event.currentTarget.getBoundingClientRect();
+      glitter(box.left + box.width / 2, box.top + box.height / 2);
+      var token = held[i] = ++holdToken;
+      setTimeout(function () {
+        if (held[i] !== token) return;  // a newer answer or a new game took over
+        delete held[i];
+        settle();
+      }, SCORE_DELAY_MS);
+      setAnswer(value);
+    }
 
     app.append(
       el("p", { className: "meta", textContent: "Claim " + (i + 1) + " of " + n }),
-      el("p", { className: "who", textContent: name + ", do you agree?" }),
+      el("p", { className: "who" }, el("span", { className: "muted", textContent: name + "," }), " do you agree?"),
       el("p", { className: "claim", textContent: claims[i].text })
     );
 
     if (answer == null) {
       app.append(el("div", { className: "row" },
-        el("button", { textContent: "Yes", onclick: function () { setAnswer(true); } }),
-        el("button", { textContent: "No", onclick: function () { setAnswer(false); } })));
+        el("button", { textContent: "Yes", onclick: function (event) { choose(event, true); } }),
+        el("button", { textContent: "No", onclick: function (event) { choose(event, false); } })));
       return;
     }
 
-    app.append(el("p", { className: "big", textContent: name + " says " + (answer ? "YES" : "NO") + "." }));
+    app.append(el("p", { className: "big", textContent: name + " says " + (answer ? "yes" : "no") + "." }));
 
     if (!state.jev[i]) {
       if (LIVE) {
@@ -210,62 +382,70 @@
       save();
     }
 
-    var jev = state.jev[i];
+    var jev = state.jev[i], guess = prediction(jev.p), winner = point(i);
     app.append(
-      el("p", { className: "big", textContent: "Jev: " + percent(jev.p) + " chance of yes" }),
-      bar(jev.p, true),
-      el("div", { className: "scale" }, el("span", { textContent: "0 % no" }), el("span", { textContent: "50 %" }),
-        el("span", { textContent: "100 % yes" })),
+      el("p", { className: "big", textContent: guess === null
+        ? "Jev made no prediction: exactly 50 % chance of yes."
+        : "Jev predicted " + (guess ? "yes" : "no") + ", " + percent(sure(jev.p)) + " sure." }),
+      mark(jev.p),
+      el("div", { className: "scale" }, el("span", { textContent: "Sure of no" }), el("span", { textContent: "50 %" }),
+        el("span", { textContent: "Sure of yes" })),
+      el("p", { className: held[i] ? "winner waiting" : "winner", textContent: winner === "room" ? "Jev was wrong. Point to the room."
+        : winner === "jev" ? "Jev was right. Point to Jev." : "No point this round." }),
       el("p", { className: "meta", textContent: jev.live ? "Jev answered live in " + jev.ms + " ms."
         : "Cached answer. Jev was not reached live." }),
-      el("p", { className: "big", textContent: "Jev was off by " + Math.round(gap(i)) + " points." }),
       el("div", { className: "row" },
-        el("button", { textContent: i + 1 < n ? "Next claim" : "Show results", onclick: function () { go(1); } }),
-        el("button", { className: "secondary", textContent: "Change answer", onclick: function () { setAnswer(null); } }))
+        el("button", { textContent: i + 1 < n ? "Next Claim" : "Show Results", onclick: function () { go(1); } }),
+        el("button", { className: "secondary", textContent: "Change Answer", onclick: function () { delete held[i]; setAnswer(null); } }))
     );
   }
 
   function renderResults() {
-    var n = state.names.length;
+    var n = state.names.length, total = score();
     var rows = state.names.map(function (name, i) {
-      return { name: name, text: claims[i].text, answer: state.answers[i], jev: state.jev[i], gap: gap(i) };
-    }).sort(function (a, b) { return b.gap - a.gap; });
-    var winners = rows.filter(function (r) { return r.gap === rows[0].gap; }).map(function (r) { return r.name; });
-    var average = rows.reduce(function (sum, r) { return sum + r.gap; }, 0) / n;
-    // Exactly 50 % is on neither side.
-    var rightSide = rows.filter(function (r) { return r.jev.p !== 0.5 && (r.jev.p > 0.5) === r.answer; }).length;
+      return { name: name, text: claims[i].text, answer: state.answers[i], jev: state.jev[i], point: point(i) };
+    });
+    var headline = total.room > total.jev ? "The room wins, " + total.room + " to " + total.jev + "."
+      : total.jev > total.room ? "Jev wins, " + total.jev + " to " + total.room + "."
+      : "A draw, " + total.room + " to " + total.jev + ".";
+    // Biggest upset: the round the room won where Jev was most sure.
+    var upset = rows.filter(function (r) { return r.point === "room"; })
+      .sort(function (a, b) { return sure(b.jev.p) - sure(a.jev.p); })[0];
     var live = rows.filter(function (r) { return r.jev.live; });
     var averageMs = live.reduce(function (sum, r) { return sum + r.jev.ms; }, 0) / live.length;
 
     var board = el("div", { className: "board" });
-    ["#", "Participant and claim", "Answer", "Jev said yes", "How wrong Jev was", "Points", "Response"].forEach(function (h) {
+    ["Round", "Participant and claim", "Answer", "Jev predicted", "How sure Jev was", "Point to", "Response"].forEach(function (h) {
       board.append(el("div", { className: "head", textContent: h }));
     });
-    rows.forEach(function (r, rank) {
+    rows.forEach(function (r, round) {
+      var guess = prediction(r.jev.p);
       board.append(
-        el("div", { className: "num", textContent: String(rank + 1) }),
+        el("div", { className: "line" }),
+        el("div", { className: "num", textContent: String(round + 1) }),
         el("div", null, el("div", { className: "name", textContent: r.name }), el("div", { className: "text", textContent: r.text })),
-        el("div", { textContent: r.answer ? "YES" : "NO" }),
-        el("div", { textContent: percent(r.jev.p) }),
-        bar(r.gap / 100, false),
-        el("div", { className: "num", textContent: String(Math.round(r.gap)) }),
+        el("div", { textContent: r.answer ? "Yes" : "No" }),
+        el("div", { textContent: guess === null ? "None" : (guess ? "Yes" : "No") + ", " + percent(sure(r.jev.p)) }),
+        bar(sure(r.jev.p)),
+        el("div", { className: "num", textContent: r.point === "room" ? "Room" : r.point === "jev" ? "Jev" : "None" }),
         el("div", { className: "right", textContent: r.jev.live ? r.jev.ms + " ms" : "cached" })
       );
     });
 
     app.append(
-      el("h1", { textContent: "Who fooled Jev most?" }),
-      el("p", { className: "big winner", textContent: (winners.length > 1 ? "Tie: " : "Winner: ") + winners.join(" and ") +
-        ". Jev was off by " + Math.round(rows[0].gap) + " points." }),
-      board,
-      el("p", { className: "stats", textContent: "Jev's average gap: " + Math.round(average) + " points (always guessing 50 % gives 50)." }),
-      el("p", { className: "stats", textContent: "Jev on the right side of 50 %: " + rightSide + " of " + n + " claims." })
+      el("h1", { textContent: "The room against Jev" }),
+      el("p", { className: "winner", textContent: headline }),
+      board
     );
+    if (upset) {
+      app.append(el("p", { className: "stats", textContent: "Biggest upset: " + upset.name + " said " +
+        (upset.answer ? "yes" : "no") + ". Jev was " + percent(sure(upset.jev.p)) + " sure of " + (upset.answer ? "no" : "yes") + "." }));
+    }
     if (live.length) {
       app.append(el("p", { className: "stats", textContent: "Jev's average response time: " + Math.round(averageMs) +
         " ms over " + live.length + " live " + (live.length === 1 ? "answer" : "answers") + "." }));
     }
-    app.append(el("div", { className: "row" }, el("button", { className: "secondary", textContent: "Back to last claim",
+    app.append(el("div", { className: "row" }, el("button", { className: "secondary", textContent: "Back to Last Claim",
       onclick: function () { state.index = n - 1; save(); render(); } })));
   }
 

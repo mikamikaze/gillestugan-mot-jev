@@ -1,10 +1,10 @@
 # Gillestugan mot Jev
 
-Hackathon prototype. Each person in the room gets one contested Christmas
-claim ("Die Hard is a Christmas movie.") and answers yes or no. Then the
-decision model Jev is asked, live, how likely a random person in the room is
-to say yes. The page shows Jev's number and response time, and ends with a
-leaderboard: whoever Jev was most wrong about wins.
+Hackathon prototype: the room against the decision model Jev. Each person
+gets one contested Christmas claim ("A James Bond film is a Christmas movie.") and
+answers yes or no. Then Jev is asked, live, how likely a random person in
+the room is to say yes. A wrong prediction is a point to the room, a right
+one a point to Jev. The page shows Jev's response time and the final score.
 
 ## Run it
 
@@ -22,7 +22,7 @@ never sent to Jev and never written to the repo.
 
 Without network: if Jev does not answer within 5 seconds the page shows the
 cached answer, marked "cached". Opening `index.html` straight from disk also
-works, with cached answers only and no key.
+works, with cached answers, no key and system fonts.
 
 ## How Jev is asked
 
@@ -33,17 +33,16 @@ general terms in `state`. `server.py` holds the key; the browser never sees it.
 
 ## What is measured
 
-- **Gap per claim:** distance in percentage points between the answer
-  (yes = 100, no = 0) and Jev's probability. The largest gap wins.
-- **Average gap** (always guessing 50 % gives 50) and **right side**: claims
-  where Jev was on the same side of 50 % as the answer.
+- **Score:** Jev predicts yes above 50 % and no below. A right prediction is
+  a point to Jev, a wrong one a point to the room. Exactly 50 % gives no point.
+- **Biggest upset:** the round the room won where Jev was most sure.
 - **Response time:** milliseconds for the whole round trip from this machine.
 
 ## What this does not show
 
 - It is not a calibration test: there is one yes or no per claim.
-- Jev estimates a random person in the room, not the named individual. A
-  large gap can mean an unusual answer, not a wrong model.
+- Jev estimates a random person in the room, not the named individual, and
+  people can answer against what they expect Jev to say.
 - Claims are hand-picked and dealt in list order, and people hear each other.
 - The response time includes connection setup, network and OpenRouter. It is
   not Jev's own inference time.

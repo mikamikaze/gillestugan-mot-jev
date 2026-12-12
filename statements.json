@@ -4,7 +4,7 @@
     "room": "Adult, Swedish-speaking participants with an interest in technology."
   },
   "statements": [
-    {"id": "die_hard", "text": "Die Hard is a Christmas movie."},
+    {"id": "james_bond", "text": "A James Bond film is a Christmas movie."},
     {"id": "santa_pepsi", "text": "Santa prefers Pepsi over Coca-Cola."},
     {"id": "lutfisk", "text": "Lutfisk belongs on the Christmas table."},
     {"id": "christmas_music_november", "text": "It is okay to play Christmas music in November."},
