@@ -35,6 +35,7 @@ def load_key():
 
 
 def question(text):
+    # index.html shows this instruction under rule 2 on its first page. Keep the wording the same.
     return {
         "type": "noul",
         "instructions": f'Would a randomly chosen person in the room answer yes to the claim: "{text}"?',

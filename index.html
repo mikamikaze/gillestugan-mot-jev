@@ -56,6 +56,7 @@
   .setup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5rem; align-items: start; }
   .rules { margin: 0; padding-left: 1.3em; font-size: 1.7rem; line-height: 1.4; }
   .rules li { margin-bottom: 0.9rem; padding-left: 0.3em; }
+  .rules .quote { display: block; margin-top: 0.4rem; font-size: 1.3rem; color: var(--text-secondary); }
   .label { font-size: 1.5rem; font-weight: var(--weight-medium); margin: 0.7rem 0; }
   .names { display: grid; gap: 0.45rem; margin-bottom: 0.7rem; }
   .names input { font: inherit; font-size: 1.45rem; width: 100%; padding: 0.35rem 0.7rem; border: 1px solid var(--input);
@@ -398,6 +399,9 @@
      "Most points after the last claim wins."].forEach(function (rule) {
       rules.append(el("li", { textContent: rule }));
     });
+    // The instruction Jev receives for each claim. Keep the wording the same as question() in fetch.py.
+    rules.children[1].append(el("span", { className: "quote",
+      textContent: '"Would a randomly chosen person in the room answer yes to the claim: [the claim]?"' }));
 
     app.append(el("div", { className: "setup" },
       el("section", null, el("h1", { textContent: "The room against Jev" }), rules),
